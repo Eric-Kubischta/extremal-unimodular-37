@@ -3,7 +3,7 @@
 // arXiv:2611.07138
 //
 // Constructs Lambda in Q^40 from the incidence vectors v_ij,
-// kappa, theta, and tau (Sections 2-3 of the paper).
+// kappa, theta, and tau (Section 2).
 // Then verifies its invariants, shadow, Z/4Z-code, and automorphisms.
 // No external data files are required.
 ////////////////////////////////////////////////////////////////////////
@@ -80,7 +80,7 @@ print "kappa is characteristic in Gamma:",
       ];
 
 // ---------------------------------------------------------------
-// 3. The glue vectors theta and tau (Section 3)
+// 3. The glue vectors theta and tau (Section 2)
 // ---------------------------------------------------------------
 
 // Fundamental weights omega_X of the three A_12 blocks.
@@ -94,7 +94,7 @@ omegaS := eS[1] - (&+eS)/13;
 rho := &+[(i-6)*(eR[i+1] + eC[i+1] - eS[i+1])
          : i in [0..12]];
 
-// The two glue vectors of Lemmas 3.3 and 3.6.
+// The two glue vectors of Section 2.2.
 
 s1 := eS[2] - eS[1];
 
@@ -120,7 +120,7 @@ print "tau belongs to Gamma^*:",
            : x in gammaGens];
 
 // ---------------------------------------------------------------
-// 4. The completed Cayley lattice Lambda (Section 3)
+// 4. The completed Cayley lattice Lambda (Section 2)
 // ---------------------------------------------------------------
 
 // Lambda = Gamma + Z*theta + Z*tau.
@@ -150,7 +150,7 @@ print "kappa is characteristic in Lambda:",
       ];
 
 // ---------------------------------------------------------------
-// 5. Minimum and kissing number (Proposition 3.7)
+// 5. Minimum and kissing number (Section 2.3)
 // ---------------------------------------------------------------
 
 print "\n(5) Extremality and kissing number";
@@ -167,7 +167,7 @@ print "Kissing number equals 35594:", k eq 35594;
 
 
 // ---------------------------------------------------------------
-// 6. Shadow and s-extremality (Proposition 3.7)
+// 6. Shadow and s-extremality (Section 2.3)
 // ---------------------------------------------------------------
 
 // Since kappa is characteristic,
@@ -191,7 +191,7 @@ print "Lambda is s-extremal:",
       8*m+4*shadowMin eq Rank(Lambda)+8;
 
 // ---------------------------------------------------------------
-// 7. A 4-frame and its Z/4Z-code (Section 5, Appendix A)
+// 7. A 4-frame and its Z/4Z-code (Section 2.4, Appendix A)
 // ---------------------------------------------------------------
 
 // Nine representatives from Table 1, multiplied by 26.
@@ -323,7 +323,7 @@ print "Minimum Euclidean weight is 16 (bound + witness):",
       m eq 4 and witnessWeight eq 16;
 
 // ---------------------------------------------------------------
-// 8. Automorphism group (Section 4)
+// 8. Automorphism group (Section 2.3)
 // ---------------------------------------------------------------
 
 // The Cayley-table symmetries:
@@ -423,6 +423,13 @@ assert IsIntegral(Lambda) and Determinant(Lambda) eq 1;
 assert Rank(Lambda) eq 37 and not IsEven(Lambda);
 assert m eq 4 and k eq 35594 and shadowMin eq 13/4;
 assert #frame eq 37 and frameIntegral and IsSelfDual(C4);
+assert Rank(VerticalJoin(X,F)) eq 37 and F*Transpose(F) eq 4*IdentityMatrix(Q,37);
+assert frame[1] eq vij[1] and orbitSizes eq [1,3,3,3,3,6,6,6,6];
+assert &and[PreservesLambda(g) : g in [T,M,C]];
+assert M^-1*T*M eq T^2 and C^-1*T*C eq T^3 and M*C eq C*M;
+assert #Haff eq 156 and Order(Z) eq 3 and Z notin Haff and Z*T eq T*Z;
+assert &and[(Integers()!(InnerProduct(kl,b)-Norm(b))) mod 2 eq 0
+            : b in Basis(Lambda)];
 assert #C4 eq 2^37 and witnessWeight eq 16;
 assert #AutLambda eq 936 and 2*#H eq #AutLambda;
 

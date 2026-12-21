@@ -1,68 +1,105 @@
-# The Cayley lattice: an extremal unimodular lattice in rank 37
+# Extremal unimodular lattices of rank 37
 
 ![Language: Magma](https://img.shields.io/badge/language-Magma-47627a.svg)
 
-Magma code accompanying [arXiv:2611.07138](https://arxiv.org/abs/2611.07138).
+Magma files for Eric Kubischta's [rank-37 paper](https://arxiv.org/abs/2611.07138). The two lattices are the Cayley lattice $\Lambda_C$ and its $13$-neighbor $\Lambda_N$. The section numbers below refer to the expanded manuscript.
 
-These files describe the **Cayley lattice** $\Lambda$ from the paper: an odd, extremal unimodular lattice of rank 37.
+The full verification passed with **Magma V2.30-1**. The [original Cayley files and instructions](https://github.com/Eric-Kubischta/extremal-unimodular-37/tree/329378f1d7c75929975bb3d81648576b7c694c1b) remain available for readers of [arXiv v1](https://arxiv.org/abs/2611.07138v1).
 
-## Files
+## Run the checks
 
-| File | Description |
-| --- | --- |
-| [`gram_matrix_Cayley.m`](gram_matrix_Cayley.m) | The **exact $37\times37$ Gram matrix** printed by the full construction in the author's Magma V2.30-1 run, with all 37 rows written explicitly. The file defines `G`. |
-| [`Cayley_Quick_Verification.m`](Cayley_Quick_Verification.m) | Constructs $\Lambda$ directly from `G` and checks rank, integrality, oddness, determinant, minimum, and kissing number; no Cayley construction is needed. |
-| [`Cayley_Construction_Full_Certification.m`](Cayley_Construction_Full_Certification.m) | Reconstructs $\Lambda$ **from scratch in $\mathbb{Q}^{40}$**, using the vector coordinates $e,e_i^R,e_j^C,e_k^S$ and $v_{ij}$ from the paper, followed by $\kappa,\theta,\tau$. It verifies the intermediate lattices $L$ and $\Gamma$, minimum and kissing number, shadow and $s$-extremality, a 4-frame and self-dual $\mathbb{Z}_4$-code, and the full automorphism group. It also prints `GramMatrix(Lambda)`. |
+Keep the files together. Start a fresh Magma session in this directory and enter
 
-The explicit matrix uses **the same row and column order** as the matrix printed by the author's successful full Magma run; it is not merely an isometric replacement obtained by a basis change. A different Magma version may select a different lattice basis during the $\mathbb{Q}^{40}$ construction, even though it produces the same lattice.
+```magma
+load "Verify.m";
+```
 
-## Results
+[Verify.m](Verify.m) enables assertions and sets Magma to quit on the first error. Run it in a fresh session so that an error cannot interrupt other work. It appends the output to `Rank37-full.txt` in the current directory. Check the latest run, starting at `BEGIN RANK-37 CHECKS`. A complete run ends with `ALL RANK-37 CHECKS PASSED`. The full automorphism group calculation and the order-13 enumeration may take some time.
 
-| Invariant | Value |
-| --- | --- |
-| Rank | 37 |
-| Determinant | 1 |
-| Parity | Odd |
-| Minimum squared norm | 4 |
-| Kissing number | 35,594 |
-| Shadow minimum squared norm | $13/4$ |
-| Order of full automorphism group | 936 |
-| Code | Type I self-dual $\mathbb{Z}_4$-code of length 37, minimum Euclidean weight 16 |
-
-## Running with Magma
-
-**Local installation:** Put all three `.m` files in the same directory, change the Magma working directory to that directory, and run:
+To check just the two Gram matrices, use
 
 ```magma
 load "Cayley_Quick_Verification.m";
+load "Neighbor_Quick_Verification.m";
 ```
 
-For the full construction and certification, run:
+Each quick check reads the corresponding matrix and verifies rank 37, integrality, oddness, determinant 1, minimum squared norm 4 and kissing number 35,594. Each matrix file assigns the name `G`.
+
+## Constructions
+
+| Section | File | What it provides |
+| --- | --- | --- |
+| 2 | [gram_matrix_Cayley.m](gram_matrix_Cayley.m) | The Gram matrix of $\Lambda_C$ in the basis of the original Magma V2.30-1 construction. |
+| 2 | [Cayley_Quick_Verification.m](Cayley_Quick_Verification.m) | Checks the stored Cayley matrix. |
+| 2 and Appendix A | [Cayley_Construction_Full_Certification.m](Cayley_Construction_Full_Certification.m) | Constructs $\Lambda_C$ from the 169 cells. Checks the intermediate lattices, shadow, frame, self-dual code and automorphism group. |
+| 3 | [gram_matrix_N.m](gram_matrix_N.m) | The Gram matrix of $\Lambda_N$ and the corresponding basis in $\mathbb Q^{40}$, given by `B52/52`. |
+| 3 | [Neighbor_Quick_Verification.m](Neighbor_Quick_Verification.m) | Checks the stored neighbor matrix. |
+| 3 | [Neighbor.m](Neighbor.m) | Constructs the index-13 intersection and the other completion. Checks the block minima, the 91 vectors, the shadow and the graph used to bound the stabilizer. |
+
+Both lattices have shadow minimum $13/4$. The group orders are 936 and 78, respectively. The Cayley frame gives a Type I self-dual code of length 37 over $\mathbb Z/4\mathbb Z$ with minimum Euclidean weight 16.
+
+Magma may choose a different basis in another version. If the two Cayley matrices differ, the full driver tests isometry. For the neighbor, the supplied basis identifies the stored matrix directly with the construction.
+
+## Order thirteen
+
+To reproduce the mass calculation in Section 4 separately, run
 
 ```magma
-load "Cayley_Construction_Full_Certification.m";
+load "Arithmetic.m";
+load "order13_mass.m";
 ```
 
-**[Free Magma Online Calculator](https://magma-maths.org/calc/):** Each run starts a fresh session and cannot load your local files by path.
+[Arithmetic.m](Arithmetic.m) computes the Dirichlet factors in the mass formula and checks the arithmetic of the table. [order13_mass.m](order13_mass.m) recomputes the contributions from the lattices. It loads three supporting files.
 
-- **Quick check:** Paste the entire contents of `gram_matrix_Cayley.m` into the input, followed by `Cayley_Quick_Verification.m` **without** its `load "gram_matrix_Cayley.m";` line. Run both together in one submission.
-- **Full check:** Paste `Cayley_Construction_Full_Certification.m` directly and run it. It needs no other files.
+- [order13_parent_data.m](order13_parent_data.m) contains the two rank-24 Gram matrices, the actions of order 13, a normalizing isometry and centralizer generators for each.
+- [order13_orbits.m](order13_orbits.m) constructs the six root records and 76 norm-three records. It checks the orbit models, indices and evaluation kernels.
+- [order13_roots.m](order13_roots.m) counts moving roots in 170 cases on each side, including the unchanged parent. The expected counts are 156 roots in 326 cases and 468 roots in 14 cases.
 
-The author's full run with **Magma V2.30-1** took approximately **151 seconds**, including about **146 seconds** for the independent full automorphism-group computation. The online calculator currently limits each run to five minutes and 1 GiB of memory, so runtime and success may vary.
-
-### Optional exact matrix comparison
-
-To verify that the stored matrix is *entry-for-entry* the matrix produced by the construction, run the following in a **single** local Magma session:
+To rerun only the last step of the full verification, enter the following in a fresh Magma session in this directory.
 
 ```magma
-load "Cayley_Construction_Full_Certification.m";
-load "gram_matrix_Cayley.m";
-assert GramMatrix(Lambda) eq G;
-print "Stored Gram matrix matches the construction exactly.";
+SetAssertions(1);
+load "order13_mass.m";
 ```
 
-On the online calculator, concatenate the full construction code and the matrix data, then append the last two lines (omitting the `load` commands). The exact equality test is basis-dependent; in different Magma versions, the Gram matrices may differ by an integral change of basis.
+Both counts use `ShortVectors` and include both signs of each representative. The root calculation goes through norm 2 in the modified form. For the remaining indices the driver constructs each neighbor and enumerates through norm 3. Each `CASE` line gives the index, orbit number within the family, orbit size and numbers of vectors of norms 1, 2 and 3. The order of representatives can vary.
 
-## Scope
+| Index | Leech orbits | Leech survivors | $A_{12}^2$ orbits | $A_{12}^2$ survivors | Combined mass of minimum three |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 27 | 4 | 3 | 3 | 1 | 11/78 |
+| 53 | 10 | 9 | 7 | 4 | 44/65 |
+| 79 | 21 | 20 | 13 | 9 | 441/520 |
+| 131 | 56 | 55 | 31 | 25 | 187/104 |
+| 521 | 871 | 869 | 421 | 400 | 1904/65 |
+| Total | 962 | 956 | 475 | 439 | 2555/78 |
 
-These scripts reproduce the **Cayley lattice construction** and verify the listed computational invariants. Proofs of the other results in the paper are contained in the manuscript.
+Of 1,437 representatives, 1,395 have minimum three. Subtracting their mass and the root contribution from the genus mass leaves
+
+$$
+\frac{1157841}{35152}-\frac{529}{35152}-\frac{2555}{78}
+=\frac16=\frac{12}{936}+\frac{12}{78}.
+$$
+
+The mass driver ends with `ORDER-13 MASS ASSERTIONS PASSED`.
+
+## Other prime orders
+
+[Arithmetic.m](Arithmetic.m) also handles Section 5.3. It enumerates the 592 vectors of norm three in the 149-neighbor and compares inner products with translates. The first vector leaves exponents 1 and 36. The pair leaves only exponent 1.
+
+For Section 5.5, run
+
+```magma
+load "SmallPrimes.m";
+```
+
+[SmallPrimes.m](SmallPrimes.m) builds the five systems over the rationals, searches for the eliminations and prints the full relations before nonnegative terms are dropped. The column $N_j$ counts all vectors of norm $j$ in the scaled dual of the fixed lattice, including the $H_j$ characteristic vectors. The script uses the equivalent harmonic quadratics $28\lVert\pi_B x\rVert^2-\dim(B)\lVert x\rVert^2$ for each nonempty auxiliary block $B$.
+
+| Prime | Fixed rank | Triples | Rank of system | First elimination |
+| ---: | ---: | ---: | ---: | --- |
+| 7 | 7 | 33 | 24 | All $H_j$ |
+| 7 | 13 | 18 | 18 | $H_3$ |
+| 7 | 19 | 8 | 12 | $H_{11}$ |
+| 11 | 7 | 33 | 35 | All $H_j$ |
+| 11 | 17 | 10 | 20 | $H_7$ |
+
+For $(p,f)=(7,19)$ the lines alone give rank 5. Allowing $B_7$ gives rank 12. The certificate uses $H_3\le N_3$. The script ends with `ALL FIVE FIXED LATTICES EXCLUDED`.
